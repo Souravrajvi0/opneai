@@ -1,6 +1,6 @@
 # opneai evaluation handoff
 
-Implementation: a functional Node.js 20+ package named `opneai@0.1.0`, prepared for the repository https://github.com/Souravrajvi0/opneai. No npm publication, external release or deployment was created. Change package identity with `pnpm rename <available-name>` before publication if needed.
+Implementation: a functional Node.js 20+ package named `@souravrajvi/opneai@0.1.0`, prepared for the repository https://github.com/Souravrajvi0/opneai. No npm publication, external release or deployment was created. Change package identity with `pnpm rename <available-name>` before publication if needed.
 
 ## Delivered phases
 
@@ -65,7 +65,7 @@ CI is configured for Linux/Windows and Node 20/22/24, but has not been executed 
 
 ```sh
 # From an application, using the retained artifact:
-npm install C:/Users/soura/opneai/opneai-0.1.0.tgz openai
+npm install C:/Users/soura/opneai/souravrajvi-opneai-0.1.0.tgz openai
 ```
 
 ```js

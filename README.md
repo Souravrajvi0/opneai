@@ -4,7 +4,7 @@
 
 A small, independently maintained TypeScript library for deterministic LLM tests. Mock existing SDK calls, stream tokens and tool arguments, simulate failures, and replay local fixtures. No API key, network connection, or server is needed in mock mode.
 
-Package name: **`opneai`** on npm. This project is independent of AI providers and other similarly named projects.
+Package name: **`@souravrajvi/opneai`** on npm (the CLI command is `opneai`). This project is independent of AI providers and other similarly named projects.
 
 ## Installation
 
@@ -13,7 +13,7 @@ Node.js 20+.
 ```sh
 npm install @souravrajvi/opneai openai
 # or
-pnpm add opneai openai
+pnpm add @souravrajvi/opneai openai
 ```
 
 From a git checkout (Node.js 20+, pnpm 9):
