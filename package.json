@@ -1,0 +1,108 @@
+{
+  "name": "mockmind-local",
+  "version": "0.1.0",
+  "description": "Test your AI applications without spending API credits.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Souravrajvi0/opneai.git"
+  },
+  "homepage": "https://github.com/Souravrajvi0/opneai#readme",
+  "bugs": {
+    "url": "https://github.com/Souravrajvi0/opneai/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "testing": [
+        "dist/testing.d.ts"
+      ]
+    }
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./testing": {
+      "import": {
+        "types": "./dist/testing.d.ts",
+        "default": "./dist/testing.js"
+      },
+      "require": {
+        "types": "./dist/testing.d.cts",
+        "default": "./dist/testing.cjs"
+      }
+    }
+  },
+  "bin": {
+    "mockmind": "./dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "license": "MIT",
+  "keywords": [
+    "llm",
+    "mock",
+    "openai",
+    "testing",
+    "ai",
+    "sse"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration tests/compatibility",
+    "test:node": "node --test examples/node-test/basic.test.mjs",
+    "test:jest": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.config.cjs --runInBand",
+    "coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:exports": "publint && attw --pack",
+    "check:pack": "node scripts/check-pack.mjs",
+    "rename": "node scripts/rename.mjs"
+  },
+  "dependencies": {
+    "@mswjs/interceptors": "^0.40.0"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^0.71.0",
+    "@arethetypeswrong/cli": "^0.18.2",
+    "@eslint/js": "^9.39.1",
+    "@google/genai": "^1.30.0",
+    "@jest/globals": "^30.2.0",
+    "@types/node": "^22.19.0",
+    "@vitest/coverage-v8": "^3.2.4",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "jest": "^30.2.0",
+    "openai": "^6.9.1",
+    "prettier": "^3.7.1",
+    "publint": "^0.3.15",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vitest": "^3.2.4"
+  }
+}

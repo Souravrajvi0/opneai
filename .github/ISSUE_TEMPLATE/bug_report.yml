@@ -1,0 +1,16 @@
+name: Bug report
+description: Report reproducible behavior with redacted details
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include Node, OS, MockMind and SDK versions. Never include credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
