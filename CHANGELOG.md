@@ -13,4 +13,4 @@
 - Package identity set to `opneai`.
 - Public API, CLI, config filenames and branding renamed from MockMind/mockmind to `opneai`.
 
-Published to npm as `onc@0.1.0` (`opneai` was rejected by npm as too similar to `openai`); the CLI command remains `opneai`.
+Published to npm as `supermem@0.1.0` (`opneai` was rejected by npm as too similar to `openai`); the CLI command remains `opneai`.

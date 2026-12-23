@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { createOpneai } from 'onc';
+import { createOpneai } from 'supermem';
 const opneai = createOpneai().sequence([
   {
     toolCalls: [

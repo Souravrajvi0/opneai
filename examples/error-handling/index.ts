@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { createOpneai } from 'onc';
+import { createOpneai } from 'supermem';
 const opneai = createOpneai({ seed: 42 });
 opneai.error('rate_limit', { times: 2, headers: { 'retry-after-ms': '1' } });
 opneai.fallback('Recovered after two retries');

@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { createOpneai } from 'onc';
+import { createOpneai } from 'supermem';
 const opneai = createOpneai().reply('What is the capital of France?', 'Paris');
 const client = new OpenAI({ apiKey: 'mock-key', fetch: opneai.fetch });
 try {

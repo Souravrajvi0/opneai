@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createOpneai } from 'onc';
-import { setupOpneai } from 'onc/testing';
+import { createOpneai } from 'supermem';
+import { setupOpneai } from 'supermem/testing';
 const opneai = createOpneai();
 setupOpneai(opneai, { beforeEach, afterEach });
 beforeEach(() => {
