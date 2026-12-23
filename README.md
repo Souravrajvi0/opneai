@@ -4,22 +4,26 @@
 
 A small, independently maintained TypeScript library for deterministic LLM tests. Mock existing SDK calls, stream tokens and tool arguments, simulate failures, and replay local fixtures. No API key, network connection, or server is needed in mock mode.
 
-Working brand: **opneai**. Package name: **`opneai`**. This project is independent of AI providers and other similarly named projects. npm availability has not been checked. No npm release has been published.
+Package name: **`opneai`** on npm. This project is independent of AI providers and other similarly named projects.
 
 ## Installation
 
-From this repository (Node.js 20+, pnpm 9):
+Node.js 20+.
+
+```sh
+npm install opneai openai
+# or
+pnpm add opneai openai
+```
+
+From a git checkout (Node.js 20+, pnpm 9):
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-pnpm pack
-# In an application, install the resulting tarball:
-npm install /absolute/path/to/opneai-0.1.0.tgz
-npm install openai
 ```
 
-After publication, install `opneai` with your usual package manager. To change the identity **before** publishing:
+To change the npm package identity **before** publishing a fork:
 
 ```sh
 pnpm rename @your-scope/your-package
@@ -29,7 +33,7 @@ pnpm check:exports
 pnpm check:pack
 ```
 
-The rename command updates package metadata, examples and documentation; the `opneai` executable and working brand remain stable. Check npm availability yourself. There are no publication or release workflows.
+The rename command updates package metadata, examples and documentation. Check npm name availability before publishing a fork.
 
 ## 30-second quick start
 
@@ -304,7 +308,7 @@ npx --package opneai opneai fixtures validate
 npx --package opneai opneai doctor
 ```
 
-These npx commands apply **after** publication under that name; evaluation is via the local tarball. `init` creates a JSON config, an SDK example, a Node test and `fixtures/` without replacing files. It installs nothing and does not edit your existing package. `--fixtures directory` changes the fixture location. `doctor` checks the runtime and executes an offline transport self-test; it does not contact providers or inspect credentials.
+`init` creates a JSON config, an SDK example, a Node test and `fixtures/` without replacing files. It installs nothing and does not edit your existing package. `--fixtures directory` changes the fixture location. `doctor` checks the runtime and executes an offline transport self-test; it does not contact providers or inspect credentials.
 
 `serve` binds `127.0.0.1` by default, reads `opneai.config.json`, and supports `--config file` and `--port number`. A config like `{ "response": { "content": "Hello!" } }` supplies the fallback. Without a configured response it returns unmatched errors. It serves OpenAI Chat Completions and Responses, including SSE. Limit: 1 MiB request body; request timeout: 30 seconds. Stop with Ctrl+C.
 

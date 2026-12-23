@@ -2,6 +2,7 @@
   "name": "opneai",
   "version": "0.1.0",
   "description": "Test your AI applications without spending API credits.",
+  "author": "Sourav Rajvi <souravrajvi0@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Souravrajvi0/opneai.git"
@@ -45,7 +46,7 @@
     }
   },
   "bin": {
-    "opneai": "./dist/cli/index.js"
+    "opneai": "dist/cli/index.js"
   },
   "files": [
     "dist",
@@ -81,6 +82,7 @@
     "format:check": "prettier --check .",
     "check:exports": "publint && attw --pack",
     "check:pack": "node scripts/check-pack.mjs",
+    "prepublishOnly": "pnpm run build && pnpm run check:exports",
     "rename": "node scripts/rename.mjs"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — Unreleased evaluation
+## 0.1.0 — 2026-12-24
 
 - Strict TypeScript, ESM/CommonJS exports and declarations; configurable independent package identity.
 - Deterministic rules, sequences, dynamic responses, latency, failures and redacted history/assertions.
@@ -13,4 +13,4 @@
 - Package identity set to `opneai`.
 - Public API, CLI, config filenames and branding renamed from MockMind/mockmind to `opneai`.
 
-No npm release or external release has been created.
+Ready for npm publication as `opneai@0.1.0`.
