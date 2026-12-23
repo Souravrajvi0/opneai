@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { createOpneai } from 'nanod';
+import { createOpneai } from 'onc';
 const opneai = createOpneai().stream({
   content: 'Hello 🌍!',
   chunkSize: 1,

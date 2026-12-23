@@ -8,4 +8,4 @@ Public API changes need documentation and meaningful tests. Provider logic belon
 
 Report expected/actual behavior, a minimal reproduction, Node/SDK versions, OS and redacted diagnostics. Do not attach credentials, private prompts or sensitive fixtures. Use the security process for vulnerabilities.
 
-The package name is `nanod` on npm (the CLI command is `opneai`). Maintainers publish with `pnpm prepublishOnly`, `pnpm check:pack`, and `npm publish --access public` after `npm login`, or by creating a GitHub Release (which runs `.github/workflows/publish.yml` when `NPM_TOKEN` is configured). Use `pnpm rename <name>` only for forks. Review dependency licenses and inspect the tarball before each release.
+The package name is `onc` on npm (the CLI command is `opneai`). Maintainers publish with `pnpm prepublishOnly`, `pnpm check:pack`, and `npm publish --access public` after `npm login`, or by creating a GitHub Release (which runs `.github/workflows/publish.yml` when `NPM_TOKEN` is configured). Use `pnpm rename <name>` only for forks. Review dependency licenses and inspect the tarball before each release.

@@ -70,7 +70,7 @@ npm install C:/Users/soura/opneai/opneai-0.1.0.tgz openai
 
 ```js
 import OpenAI from 'openai';
-import { createOpneai } from 'nanod';
+import { createOpneai } from 'onc';
 
 const opneai = createOpneai();
 opneai.openai.chat.completions.create({

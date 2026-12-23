@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from '@jest/globals';
 import OpenAI from 'openai';
-import { createOpneai } from 'nanod';
-import { setupOpneai } from 'nanod/testing';
+import { createOpneai } from 'onc';
+import { setupOpneai } from 'onc/testing';
 const opneai = createOpneai();
 setupOpneai(opneai, { beforeEach, afterEach });
 beforeEach(() => {
