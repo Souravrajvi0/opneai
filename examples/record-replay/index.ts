@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { createOpneai, type OpneaiOptions } from 'supermem';
+import { createOpneai, type OpneaiOptions } from '@souravrajvi/opneai';
 /** Recording is a separate explicit call with a developer-provided transport. */
 export function record(transport: typeof fetch, fixturesDir: string) {
   return createOpneai({

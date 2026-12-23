@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import OpenAI from 'openai';
-import { createOpneai } from 'supermem';
-import { setupOpneai } from 'supermem/testing';
+import { createOpneai } from '@souravrajvi/opneai';
+import { setupOpneai } from '@souravrajvi/opneai/testing';
 const opneai = createOpneai();
 setupOpneai(opneai, { beforeEach, afterEach });
 beforeEach(() => {

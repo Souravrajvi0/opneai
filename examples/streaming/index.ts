@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { createOpneai } from 'supermem';
+import { createOpneai } from '@souravrajvi/opneai';
 const opneai = createOpneai().stream({
   content: 'Hello 🌍!',
   chunkSize: 1,
