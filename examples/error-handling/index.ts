@@ -1,11 +1,11 @@
 import OpenAI from 'openai';
-import { createMockAI } from 'mockmind-local';
-const mock = createMockAI({ seed: 42 });
-mock.error('rate_limit', { times: 2, headers: { 'retry-after-ms': '1' } });
-mock.fallback('Recovered after two retries');
+import { createOpneai } from 'opneai';
+const opneai = createOpneai({ seed: 42 });
+opneai.error('rate_limit', { times: 2, headers: { 'retry-after-ms': '1' } });
+opneai.fallback('Recovered after two retries');
 const client = new OpenAI({
   apiKey: 'mock-key',
-  fetch: mock.fetch,
+  fetch: opneai.fetch,
   maxRetries: 2,
 });
 try {
@@ -17,8 +17,8 @@ try {
       })
     ).choices[0]?.message.content,
   );
-  mock.assert.calledTimes(3);
-  console.log(mock.history().map((r) => r.status));
+  opneai.assert.calledTimes(3);
+  console.log(opneai.history().map((r) => r.status));
 } finally {
-  mock.stop();
+  opneai.stop();
 }

@@ -1,12 +1,12 @@
 import OpenAI from 'openai';
-import { createMockAI } from 'mockmind-local';
-const mock = createMockAI().stream({
+import { createOpneai } from 'opneai';
+const opneai = createOpneai().stream({
   content: 'Hello 🌍!',
   chunkSize: 1,
   delay: 20,
   timeToFirstToken: 50,
 });
-const client = new OpenAI({ apiKey: 'mock-key', fetch: mock.fetch });
+const client = new OpenAI({ apiKey: 'mock-key', fetch: opneai.fetch });
 try {
   const stream = await client.chat.completions.create({
     model: 'gpt-4o',
@@ -17,5 +17,5 @@ try {
     process.stdout.write(chunk.choices[0]?.delta.content ?? '');
   process.stdout.write('\n');
 } finally {
-  mock.stop();
+  opneai.stop();
 }

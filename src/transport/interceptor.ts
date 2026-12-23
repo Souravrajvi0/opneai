@@ -13,10 +13,10 @@ export function installInterceptor(
 ): () => void {
   if (owner)
     throw new Error(
-      'Another global MockMind interceptor is active; use isolated mock.fetch for concurrent instances',
+      'Another global opneai interceptor is active; use isolated opneai.fetch for concurrent instances',
     );
   const interceptor = new BatchInterceptor({
-    name: 'mockmind',
+    name: 'opneai',
     interceptors: [
       new ClientRequestInterceptor(),
       new FetchInterceptor(),

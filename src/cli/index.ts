@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
-import { createMockServer } from '../transport/server.js';
-import { createMockAI } from '../core/engine.js';
-import { openaiAdapter } from '../providers/openai/index.js';
+import { createOpneaiServer } from '../transport/server.js';
+import { createOpneai } from '../core/engine.js';
 import { listFixtures, validateFixture } from '../recording/fixtures.js';
 import { createRequire } from 'node:module';
 const packageInfo = createRequire(import.meta.url)('../../package.json') as {
@@ -25,14 +24,14 @@ async function main(): Promise<void> {
     case 'init': {
       await mkdir(dir, { recursive: true });
       const files: Record<string, string> = {
-        'mockmind.config.json':
+        'opneai.config.json':
           JSON.stringify(
-            { response: { content: 'Hello from MockMind!' } },
+            { response: { content: 'Hello from opneai!' } },
             null,
             2,
           ) + '\n',
-        'mockmind.example.mjs': `import { createMockAI } from '${packageInfo.name}';\nimport OpenAI from 'openai';\nconst mock = createMockAI();\nmock.reply('Hello', 'Hello from MockMind!');\nconst client = new OpenAI({ apiKey: 'mock-key', fetch: mock.fetch });\ntry { console.log(await client.chat.completions.create({ model: 'gpt-4o', messages: [{ role: 'user', content: 'Hello' }] })); } finally { mock.stop(); }\n`,
-        'mockmind.test.mjs': `import { test } from 'node:test';\nimport { createMockAI } from '${packageInfo.name}';\ntest('mocks AI', async () => {\n  const mock = createMockAI();\n  mock.reply('Hello', 'Hi!');\n  try {\n    await mock.fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', body: JSON.stringify({ messages: [{ role: 'user', content: 'Hello' }] }) });\n    mock.assert.calledTimes(1);\n  } finally { mock.stop(); }\n});\n`,
+        'opneai.example.mjs': `import { createOpneai } from '${packageInfo.name}';\nimport OpenAI from 'openai';\nconst opneai = createOpneai();\nopneai.reply('Hello', 'Hello from opneai!');\nconst client = new OpenAI({ apiKey: 'mock-key', fetch: opneai.fetch });\ntry { console.log(await client.chat.completions.create({ model: 'gpt-4o', messages: [{ role: 'user', content: 'Hello' }] })); } finally { opneai.stop(); }\n`,
+        'opneai.test.mjs': `import { test } from 'node:test';\nimport { createOpneai } from '${packageInfo.name}';\ntest('mocks AI', async () => {\n  const opneai = createOpneai();\n  opneai.reply('Hello', 'Hi!');\n  try {\n    await opneai.fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', body: JSON.stringify({ messages: [{ role: 'user', content: 'Hello' }] }) });\n    opneai.assert.calledTimes(1);\n  } finally { opneai.stop(); }\n});\n`,
       };
       for (const [name, content] of Object.entries(files)) {
         try {
@@ -51,7 +50,7 @@ async function main(): Promise<void> {
       const port = Number(flag('--port', '4000'));
       if (!Number.isInteger(port) || port < 0 || port > 65535)
         throw new Error('Invalid port');
-      const configPath = resolve(flag('--config', './mockmind.config.json'));
+      const configPath = resolve(flag('--config', './opneai.config.json'));
       let config: { response?: unknown } = {};
       try {
         config = JSON.parse(await readFile(configPath, 'utf8'));
@@ -62,11 +61,7 @@ async function main(): Promise<void> {
         )
           throw error;
       }
-      const mock = createMockAI({
-        endpoints: [
-          { baseURL: 'http://mockmind.local/v1', adapter: openaiAdapter },
-        ],
-      });
+      const opneai = createOpneai();
       if (config.response !== undefined) {
         if (
           !config.response ||
@@ -74,10 +69,10 @@ async function main(): Promise<void> {
           Array.isArray(config.response)
         )
           throw new Error('config.response must be a response object');
-        mock.fallback(config.response);
+        opneai.fallback(config.response);
       }
-      const local = await createMockServer({ port, mock });
-      console.log(`MockMind listening on ${local.url}`);
+      const local = await createOpneaiServer({ port, opneai });
+      console.log(`opneai listening on ${local.url}`);
       const close = () => {
         void local.close().catch((error) => {
           console.error(String(error));
@@ -109,10 +104,10 @@ async function main(): Promise<void> {
     case 'doctor': {
       if (Number(process.versions.node.split('.')[0]) < 20)
         throw new Error('Node.js 20+ required');
-      const mock = createMockAI();
-      mock.reply('ping', 'pong');
+      const opneai = createOpneai();
+      opneai.reply('ping', 'pong');
       try {
-        const result = await mock.fetch(
+        const result = await opneai.fetch(
           'https://api.openai.com/v1/chat/completions',
           {
             method: 'POST',
@@ -124,7 +119,7 @@ async function main(): Promise<void> {
         if (result.status !== 200) throw new Error('Self-test failed');
         await result.text();
       } finally {
-        mock.stop();
+        opneai.stop();
       }
       console.log(
         `${packageInfo.name} ${packageInfo.version}: Node ${process.versions.node}; offline transport OK`,
@@ -135,7 +130,7 @@ async function main(): Promise<void> {
     case '-h':
     case undefined:
       console.log(
-        'MockMind: init | serve [--port 4000] [--config file] | fixtures list|validate [--fixtures dir] | doctor',
+        'opneai: init | serve [--port 4000] [--config file] | fixtures list|validate [--fixtures dir] | doctor',
       );
       break;
     default:

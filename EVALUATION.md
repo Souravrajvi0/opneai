@@ -1,6 +1,6 @@
-# MockMind evaluation handoff
+# opneai evaluation handoff
 
-Implementation: a functional Node.js 20+ package under the provisional independent identity `mockmind-local@0.1.0`, prepared for the user-designated repository https://github.com/Souravrajvi0/opneai. No npm publication, external release or deployment was created. Change package identity with `pnpm rename <available-name>` before publication.
+Implementation: a functional Node.js 20+ package named `opneai@0.1.0`, prepared for the repository https://github.com/Souravrajvi0/opneai. No npm publication, external release or deployment was created. Change package identity with `pnpm rename <available-name>` before publication if needed.
 
 ## Delivered phases
 
@@ -13,7 +13,7 @@ Implementation: a functional Node.js 20+ package under the provisional independe
 ## Repository structure
 
 ```text
-mockmind/
+opneai/
   src/
     core/             engine, matcher, registry, history
     providers/        openai, anthropic, gemini, compatible
@@ -50,15 +50,14 @@ mockmind/
 
 Windows, Node.js 24.22.1, pnpm 9.15.9:
 
-- Strict type checking, ESLint and production builds pass.
-- 82 Vitest tests pass across 9 files; Jest: 1/1; node:test: 1/1.
-- Core: 99.62% lines/statements, 98.26% branches, 100% functions.
-- Overall instrumented source: 99.33% lines/statements, 92.70% branches, 100% functions. CLI is exercised through subprocesses and excluded from instrumented coverage.
+- Strict type checking, ESLint, Prettier and production builds pass.
+- 88 Vitest tests pass across 9 files; Jest: 1/1; node:test: 1/1.
+- Core: 99.62% lines/statements, 98.27% branches, 100% functions.
+- Overall instrumented source: 99.00% lines/statements, 92.30% branches, 100% functions. CLI is exercised through subprocesses and excluded from instrumented coverage.
 - `publint` and Are the Types Wrong validate root and `/testing` exports for CommonJS, ESM and bundler resolution.
 - Tarball verification checks the file allowlist, installs offline with scripts disabled, executes ESM/CommonJS consumers and the CLI, and runs the generated Node test.
-- Frozen-lockfile offline installation passes. Production dependency audit: no known vulnerabilities found at evaluation time.
-- Package: approximately 110 KiB compressed and 410 KiB unpacked, 21 files including source maps and declarations; one direct runtime dependency. `pnpm check:pack` reports exact sizes for current metadata.
-- Final local smoke benchmark: 1,000 consumed mock requests in 622 ms (about 1,607 requests/second). This is a single-machine sample, not a performance guarantee; `node scripts/benchmark.mjs` reruns it.
+- Package: 121,565 bytes compressed and 452,122 bytes unpacked, 21 files including source maps and declarations; one direct runtime dependency. `pnpm check:pack` reports exact sizes for current metadata.
+- Final local smoke benchmark: 1,000 consumed mock requests in 1,072 ms (about 933 requests/second). This is a single-machine sample, not a performance guarantee; `node scripts/benchmark.mjs` reruns it.
 
 CI is configured for Linux/Windows and Node 20/22/24, but has not been executed remotely. Installed SDK versions and dependencies are captured in the lockfile. Compatibility is verified with `openai` 6.x, `@anthropic-ai/sdk` 0.71.x and `@google/genai` 1.x; compatible providers use the OpenAI SDK rather than their native SDKs.
 
@@ -66,24 +65,28 @@ CI is configured for Linux/Windows and Node 20/22/24, but has not been executed 
 
 ```sh
 # From an application, using the retained artifact:
-npm install C:/Users/soura/mockmind/mockmind-local-0.1.0.tgz openai
+npm install C:/Users/soura/opneai/opneai-0.1.0.tgz openai
 ```
 
 ```js
 import OpenAI from 'openai';
-import { createMockAI } from 'mockmind-local';
+import { createOpneai } from 'opneai';
 
-const mock = createMockAI().reply('Hello', 'Hi!');
-const client = new OpenAI({ apiKey: 'mock-key', fetch: mock.fetch });
+const opneai = createOpneai();
+opneai.openai.chat.completions.create({
+  match: { prompt: 'What is the capital of France?' },
+  response: { content: 'Paris' },
+});
+opneai.start();
 try {
+  const client = new OpenAI({ apiKey: 'mock-key' });
   const result = await client.chat.completions.create({
     model: 'gpt-4o',
-    messages: [{ role: 'user', content: 'Hello' }],
+    messages: [{ role: 'user', content: 'What is the capital of France?' }],
   });
-  console.log(result.choices[0].message.content); // Hi!
-  mock.assert.calledTimes(1);
+  console.log(result.choices[0].message.content); // Paris
 } finally {
-  mock.stop();
+  opneai.stop();
 }
 ```
 

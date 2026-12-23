@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
-await mkdir(join(root, '.mockmind-tmp'), { recursive: true });
-const temp = await mkdtemp(join(root, '.mockmind-tmp', 'pack-'));
+await mkdir(join(root, '.opneai-tmp'), { recursive: true });
+const temp = await mkdtemp(join(root, '.opneai-tmp', 'pack-'));
 const manager = process.env.npm_execpath;
 if (!manager || !manager.includes('pnpm'))
   throw new Error('Run this check with pnpm check:pack');
@@ -57,7 +57,7 @@ try {
     temp,
   );
   for (const format of ['esm', 'cjs']) {
-    const source = `${format === 'esm' ? `import { createMockAI } from '${pkg.name}';` : `const { createMockAI } = require('${pkg.name}');`}\n(async () => { const mock = createMockAI(); mock.fallback('tarball works'); try { const r = await mock.fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', body: '{}' }); const value = await r.json(); if (value.choices[0].message.content !== 'tarball works') throw new Error('Bad tarball response'); } finally { mock.stop(); } })().catch(e => { console.error(e); process.exitCode = 1; });\n`;
+    const source = `${format === 'esm' ? `import { createOpneai } from '${pkg.name}';` : `const { createOpneai } = require('${pkg.name}');`}\n(async () => { const opneai = createOpneai(); opneai.fallback('tarball works'); try { const r = await opneai.fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', body: '{}' }); const value = await r.json(); if (value.choices[0].message.content !== 'tarball works') throw new Error('Bad tarball response'); } finally { opneai.stop(); } })().catch(e => { console.error(e); process.exitCode = 1; });\n`;
     const path = join(temp, `smoke.${format === 'esm' ? 'mjs' : 'cjs'}`);
     await writeFile(path, source);
     run(process.execPath, [path], temp);
@@ -74,7 +74,7 @@ try {
   if (!doctor.includes('offline transport OK'))
     throw new Error('Installed CLI failed');
   run(process.execPath, [cli, 'init'], temp);
-  run(process.execPath, ['--test', join(temp, 'mockmind.test.mjs')], temp);
+  run(process.execPath, ['--test', join(temp, 'opneai.test.mjs')], temp);
   console.log(
     JSON.stringify(
       {

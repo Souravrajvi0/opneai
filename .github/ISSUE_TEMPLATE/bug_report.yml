@@ -5,7 +5,7 @@ body:
     id: reproduction
     attributes:
       label: Minimal reproduction
-      description: Include Node, OS, MockMind and SDK versions. Never include credentials.
+      description: Include Node, OS, opneai and SDK versions. Never include credentials.
     validations:
       required: true
   - type: textarea

@@ -6,13 +6,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import OpenAI from 'openai';
 import {
-  createMockAI,
-  createMockServer,
+  createOpneai,
+  createOpneaiServer,
   openaiAdapter,
-  type MockAI,
+  type Opneai,
 } from '../../src/index.js';
-import { setupMockAI } from '../../src/testing.js';
-const mocks: MockAI[] = [];
+import { setupOpneai } from '../../src/testing.js';
+const mocks: Opneai[] = [];
 const cleanups: (() => Promise<unknown>)[] = [];
 afterEach(async () => {
   mocks.forEach((m) => m.stop());
@@ -23,21 +23,21 @@ const url = 'https://api.openai.com/v1/chat/completions';
 it('restores fetch and HTTP handlers and refuses conflicting global owners', async () => {
   const original = globalThis.fetch;
   const originalRequest = httpRequest;
-  const mock = createMockAI().fallback('test');
+  const mock = createOpneai().fallback('test');
   mocks.push(mock);
   mock.start();
-  expect(() => createMockAI().start()).toThrow('Another global');
+  expect(() => createOpneai().start()).toThrow('Another global');
   expect((await fetch(url, { method: 'POST', body: '{}' })).status).toBe(200);
   mock.stop();
   mock.stop();
   expect(globalThis.fetch).toBe(original);
   expect(httpRequest).toBe(originalRequest);
-  const other = createMockAI().start();
+  const other = createOpneai().start();
   mocks.push(other);
   other.stop();
 });
 it('intercepts node:http requests as well as fetch', async () => {
-  const mock = createMockAI({
+  const mock = createOpneai({
     endpoints: [
       { baseURL: 'http://mock-provider.test/v1', adapter: openaiAdapter },
     ],
@@ -75,7 +75,7 @@ it('leaves unrelated traffic untouched while failing closed for configured endpo
   const address = server.address();
   if (!address || typeof address === 'string')
     throw new Error('missing address');
-  const mock = createMockAI().start();
+  const mock = createOpneai().start();
   mocks.push(mock);
   expect(
     await (await fetch(`http://127.0.0.1:${address.port}/unrelated`)).text(),
@@ -84,7 +84,7 @@ it('leaves unrelated traffic untouched while failing closed for configured endpo
   mock.assert.calledTimes(1);
 });
 it('propagates network failures through the global interceptor', async () => {
-  const mock = createMockAI().error('connection_reset').start();
+  const mock = createOpneai().error('connection_reset').start();
   mocks.push(mock);
   await expect(fetch(url, { method: 'POST', body: '{}' })).rejects.toThrow();
 });
@@ -107,11 +107,11 @@ it('records through an explicit live transport with global interception without 
   const address = server.address();
   if (!address || typeof address === 'string')
     throw new Error('missing address');
-  const dir = await mkdtemp(join(tmpdir(), 'mockmind-live-'));
+  const dir = await mkdtemp(join(tmpdir(), 'opneai-live-'));
   cleanups.push(() => rm(dir, { recursive: true, force: true }));
   const baseURL = `http://127.0.0.1:${address.port}/v1`;
   const transport = globalThis.fetch.bind(globalThis);
-  const mock = createMockAI({
+  const mock = createOpneai({
     mode: 'record',
     fixturesDir: dir,
     endpoints: [{ baseURL, adapter: openaiAdapter }],
@@ -127,12 +127,8 @@ it('records through an explicit live transport with global interception without 
   mock.assert.calledTimes(1);
 });
 it('provides a localhost server that works with OpenAI SDK text and streams', async () => {
-  const mock = createMockAI({
-    endpoints: [
-      { baseURL: 'http://mockmind.local/v1', adapter: openaiAdapter },
-    ],
-  }).fallback('Local response');
-  const server = await createMockServer({ mock });
+  const mock = createOpneai().fallback('Local response');
+  const server = await createOpneaiServer({ opneai: mock });
   cleanups.push(server.close);
   const client = new OpenAI({ apiKey: 'mock-key', baseURL: server.url });
   const params = {
@@ -163,9 +159,12 @@ it('provides a localhost server that works with OpenAI SDK text and streams', as
       })
     ).status,
   ).toBe(413);
+  expect((await fetch(server.url.replace(/\/v1$/, '/unknown'))).status).toBe(
+    404,
+  );
 });
 it('starts an empty server with no fallback', async () => {
-  const server = await createMockServer();
+  const server = await createOpneaiServer();
   cleanups.push(server.close);
   expect(
     (
@@ -177,11 +176,11 @@ it('starts an empty server with no fallback', async () => {
   ).toBe(501);
 });
 it('registers framework hooks for automatic isolation and teardown', async () => {
-  const mock = createMockAI();
+  const mock = createOpneai();
   mocks.push(mock);
   let before: () => void = () => {};
   let after: () => void = () => {};
-  setupMockAI(mock, {
+  setupOpneai(mock, {
     beforeEach: (fn) => {
       before = fn;
     },

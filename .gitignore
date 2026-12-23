@@ -4,4 +4,4 @@ coverage/
 *.tgz
 .env*
 !.env.example
-.mockmind-tmp/
+.opneai-tmp/

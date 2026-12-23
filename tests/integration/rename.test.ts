@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { expect, it } from 'vitest';
 const exec = promisify(execFile);
 it('renames a disposable package identity and documentation without touching this project', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'mockmind-rename-'));
+  const dir = await mkdtemp(join(tmpdir(), 'opneai-rename-'));
   try {
     await mkdir(join(dir, 'scripts'));
     for (const file of [
@@ -18,19 +18,19 @@ it('renames a disposable package identity and documentation without touching thi
       await cp(resolve(file), join(dir, file));
     await writeFile(
       join(dir, 'example.ts'),
-      "import { createMockAI } from 'mockmind-local';\n",
+      "import { createOpneai } from 'opneai';\n",
     );
     const result = await exec(
       process.execPath,
-      [join(dir, 'scripts', 'rename.mjs'), '@evaluation/mockmind-demo'],
+      [join(dir, 'scripts', 'rename.mjs'), '@evaluation/opneai-demo'],
       { cwd: dir },
     );
     expect(result.stdout).toContain('identity changed');
     expect(
       JSON.parse(await readFile(join(dir, 'package.json'), 'utf8')).name,
-    ).toBe('@evaluation/mockmind-demo');
+    ).toBe('@evaluation/opneai-demo');
     expect(await readFile(join(dir, 'example.ts'), 'utf8')).toContain(
-      "from '@evaluation/mockmind-demo'",
+      "from '@evaluation/opneai-demo'",
     );
     await expect(
       exec(

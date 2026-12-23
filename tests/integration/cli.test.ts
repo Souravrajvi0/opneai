@@ -9,7 +9,7 @@ const exec = promisify(execFile);
 const cli = resolve('dist/cli/index.js');
 const dirs: string[] = [];
 async function temp() {
-  const dir = await mkdtemp(join(tmpdir(), 'mockmind-cli-'));
+  const dir = await mkdtemp(join(tmpdir(), 'opneai-cli-'));
   dirs.push(dir);
   return dir;
 }
@@ -30,13 +30,13 @@ it('initializes examples without overwriting developer files', async () => {
   expect(
     (await exec(process.execPath, [cli, 'init'], { cwd })).stdout,
   ).toContain('Created');
-  const example = await readFile(join(cwd, 'mockmind.example.mjs'), 'utf8');
-  expect(example).toContain('createMockAI');
-  await writeFile(join(cwd, 'mockmind.config.json'), 'do not overwrite');
+  const example = await readFile(join(cwd, 'opneai.example.mjs'), 'utf8');
+  expect(example).toContain('createOpneai');
+  await writeFile(join(cwd, 'opneai.config.json'), 'do not overwrite');
   expect(
     (await exec(process.execPath, [cli, 'init'], { cwd })).stdout,
   ).toContain('Kept existing');
-  expect(await readFile(join(cwd, 'mockmind.config.json'), 'utf8')).toBe(
+  expect(await readFile(join(cwd, 'opneai.config.json'), 'utf8')).toBe(
     'do not overwrite',
   );
   expect(
@@ -100,7 +100,7 @@ it('serves an OpenAI-compatible response from CLI configuration', async () => {
       body: '{}',
     });
     expect((await response.json()).choices[0].message.content).toBe(
-      'Hello from MockMind!',
+      'Hello from opneai!',
     );
   } finally {
     if (child.exitCode === null && child.signalCode === null) {

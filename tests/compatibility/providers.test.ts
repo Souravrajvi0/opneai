@@ -3,7 +3,7 @@ import OpenAI from 'openai';
 import Anthropic from '@anthropic-ai/sdk';
 import { GoogleGenAI } from '@google/genai';
 import {
-  createMockAI,
+  createOpneai,
   openaiAdapter,
   anthropicAdapter,
   geminiAdapter,
@@ -11,11 +11,11 @@ import {
   ollamaAdapter,
   openrouterAdapter,
   compatibleAdapter,
-  type MockAI,
+  type Opneai,
 } from '../../src/index.js';
-const mocks: MockAI[] = [];
-function make(options: Parameters<typeof createMockAI>[0] = {}) {
-  const mock = createMockAI(options);
+const mocks: Opneai[] = [];
+function make(options: Parameters<typeof createOpneai>[0] = {}) {
+  const mock = createOpneai(options);
   mocks.push(mock);
   return mock;
 }
@@ -100,6 +100,45 @@ it('tests deterministic SDK retry behavior with Retry-After', async () => {
   ).toBe('success');
   mock.assert.calledTimes(3);
   expect(mock.history().map((r) => r.status)).toEqual([429, 429, 200]);
+});
+it('returns Anthropic error envelopes the SDK can classify', async () => {
+  const mock = make({
+    endpoints: anthropicAdapter.baseURLs.map((baseURL) => ({
+      baseURL,
+      adapter: anthropicAdapter,
+    })),
+  }).error('rate_limit');
+  const client = new Anthropic({
+    apiKey: 'mock-key',
+    fetch: mock.fetch,
+    maxRetries: 0,
+  });
+  await expect(
+    client.messages.create({
+      model: 'claude-test',
+      max_tokens: 10,
+      messages,
+    }),
+  ).rejects.toMatchObject({
+    status: 429,
+    error: { type: 'error', error: { type: 'rate_limit_error' } },
+  });
+});
+it('returns Gemini error envelopes with HTTP status codes', async () => {
+  make({
+    endpoints: geminiAdapter.baseURLs.map((baseURL) => ({
+      baseURL,
+      adapter: geminiAdapter,
+    })),
+  })
+    .error('authentication')
+    .start();
+  await expect(
+    new GoogleGenAI({ apiKey: 'mock-key' }).models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: 'Hello',
+    }),
+  ).rejects.toMatchObject({ status: 401 });
 });
 it('supports Anthropic SDK text, tools and accumulated SSE', async () => {
   const mock = make({

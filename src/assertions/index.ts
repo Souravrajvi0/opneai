@@ -2,7 +2,7 @@ import type { HistoryEntry, Matcher } from '../types/index.js';
 import { matches } from '../core/matcher.js';
 export function assertions(history: () => HistoryEntry[]) {
   const check = (condition: boolean, message: string) => {
-    if (!condition) throw new Error(`MockMind assertion: ${message}`);
+    if (!condition) throw new Error(`opneai assertion: ${message}`);
   };
   return {
     calledTimes(count: number): void {

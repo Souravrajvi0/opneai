@@ -10,7 +10,7 @@ Report affected versions, impact, a minimal reproduction and proposed mitigation
 
 Mock/replay must never initiate live provider calls. Only explicitly configured endpoint origins/path prefixes are intercepted; unmatched configured requests fail closed. Unrelated global traffic passes through. Isolated `mock.fetch` rejects unconfigured URLs. Constructing the library does not modify HTTP handlers. One global owner is enforced; stop/reset restores handlers and aborts pending simulated work.
 
-This is not an egress firewall. Raw sockets, previously cached HTTP functions and custom transports may bypass interception. Do not run untrusted application code under the assumption that MockMind blocks all networking. Prefer explicitly injected transports for isolation.
+This is not an egress firewall. Raw sockets, previously cached HTTP functions and custom transports may bypass interception. Do not run untrusted application code under the assumption that opneai blocks all networking. Prefer explicitly injected transports for isolation.
 
 Recording is an explicit trust boundary: it requires a supplied transport and `allowLive: true`, forwards application-supplied credentials and can incur charges. Redirects are disabled on recording requests. Custom transports must respect Request URL, abort and redirect semantics. Responses are fully buffered before sanitized atomic fixture persistence; use bounded live responses. No automatic credential discovery occurs.
 

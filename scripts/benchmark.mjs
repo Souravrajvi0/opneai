@@ -1,10 +1,10 @@
-import { createMockAI } from '../dist/index.js';
-const mock = createMockAI().fallback('benchmark');
+import { createOpneai } from '../dist/index.js';
+const opneai = createOpneai().fallback('benchmark');
 const count = 1000;
 const start = performance.now();
 try {
   for (let i = 0; i < count; i++) {
-    const response = await mock.fetch(
+    const response = await opneai.fetch(
       'https://api.openai.com/v1/chat/completions',
       {
         method: 'POST',
@@ -24,12 +24,12 @@ try {
         requests: count,
         elapsedMs: Math.round(ms),
         requestsPerSecond: Math.round((count / ms) * 1000),
-        historyEntries: mock.callCount(),
+        historyEntries: opneai.callCount(),
       },
       null,
       2,
     ),
   );
 } finally {
-  mock.stop();
+  opneai.stop();
 }

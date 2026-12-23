@@ -1,8 +1,8 @@
 import OpenAI from 'openai';
-import { createMockAI, type MockOptions } from 'mockmind-local';
+import { createOpneai, type OpneaiOptions } from 'opneai';
 /** Recording is a separate explicit call with a developer-provided transport. */
 export function record(transport: typeof fetch, fixturesDir: string) {
-  return createMockAI({
+  return createOpneai({
     mode: 'record',
     fixturesDir,
     record: { allowLive: true, transport },
@@ -10,16 +10,16 @@ export function record(transport: typeof fetch, fixturesDir: string) {
 }
 export async function replay(
   fixturesDir: string,
-  matchingFields?: MockOptions['matchingFields'],
+  matchingFields?: OpneaiOptions['matchingFields'],
 ) {
-  const mock = createMockAI({ mode: 'replay', fixturesDir, matchingFields });
-  const client = new OpenAI({ apiKey: 'mock-key', fetch: mock.fetch });
+  const opneai = createOpneai({ mode: 'replay', fixturesDir, matchingFields });
+  const client = new OpenAI({ apiKey: 'mock-key', fetch: opneai.fetch });
   try {
     return await client.chat.completions.create({
       model: 'gpt-4o',
       messages: [{ role: 'user', content: 'Hello' }],
     });
   } finally {
-    mock.stop();
+    opneai.stop();
   }
 }

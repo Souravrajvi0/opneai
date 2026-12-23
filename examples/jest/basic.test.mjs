@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, test } from '@jest/globals';
 import OpenAI from 'openai';
-import { createMockAI } from 'mockmind-local';
-import { setupMockAI } from 'mockmind-local/testing';
-const mock = createMockAI();
-setupMockAI(mock, { beforeEach, afterEach });
+import { createOpneai } from 'opneai';
+import { setupOpneai } from 'opneai/testing';
+const opneai = createOpneai();
+setupOpneai(opneai, { beforeEach, afterEach });
 beforeEach(() => {
-  mock.reply('Hello', 'Hi!');
+  opneai.reply('Hello', 'Hi!');
 });
 test('mocks the SDK with automatic teardown', async () => {
   const response = await new OpenAI({
@@ -15,5 +15,5 @@ test('mocks the SDK with automatic teardown', async () => {
     messages: [{ role: 'user', content: 'Hello' }],
   });
   expect(response.choices[0].message.content).toBe('Hi!');
-  mock.assert.calledTimes(1);
+  opneai.assert.calledTimes(1);
 });

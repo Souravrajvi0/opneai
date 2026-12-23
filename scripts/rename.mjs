@@ -20,7 +20,7 @@ await writeFile(file, JSON.stringify(pkg, null, 2) + '\n');
 async function update(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     if (
-      ['node_modules', 'dist', 'coverage', '.git', '.mockmind-tmp'].includes(
+      ['node_modules', 'dist', 'coverage', '.git', '.opneai-tmp'].includes(
         entry.name,
       )
     )

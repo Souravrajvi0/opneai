@@ -1,5 +1,5 @@
 {
-  "name": "mockmind-local",
+  "name": "opneai",
   "version": "0.1.0",
   "description": "Test your AI applications without spending API credits.",
   "repository": {
@@ -45,7 +45,7 @@
     }
   },
   "bin": {
-    "mockmind": "./dist/cli/index.js"
+    "opneai": "./dist/cli/index.js"
   },
   "files": [
     "dist",

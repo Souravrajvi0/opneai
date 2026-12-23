@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import OpenAI from 'openai';
-import { createMockAI } from '../../src/index.js';
+import { createOpneai } from '../../src/index.js';
 it('supports multi-step tool results and JSON-schema request matching', async () => {
-  const mock = createMockAI();
+  const mock = createOpneai();
   mock.toolCall(
     { name: 'weather', arguments: { city: 'London' }, id: 'call_weather' },
     { predicate: (r) => !r.messages.some((m: any) => m.role === 'tool') },
@@ -58,7 +58,7 @@ it('supports multi-step tool results and JSON-schema request matching', async ()
   }
 });
 it('lets the SDK enforce its own request timeout via AbortSignal', async () => {
-  const mock = createMockAI().fallback('slow').latency(1000);
+  const mock = createOpneai().fallback('slow').latency(1000);
   const client = new OpenAI({
     apiKey: 'mock-key',
     fetch: mock.fetch,
@@ -77,7 +77,7 @@ it('lets the SDK enforce its own request timeout via AbortSignal', async () => {
   }
 });
 it('allows SDK cancellation while consuming a stream', async () => {
-  const mock = createMockAI().stream({
+  const mock = createOpneai().stream({
     content: 'a very long stream',
     chunkSize: 1,
     delay: 1000,

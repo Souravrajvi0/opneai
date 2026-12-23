@@ -1,6 +1,6 @@
 import OpenAI from 'openai';
-import { createMockAI } from 'mockmind-local';
-const mock = createMockAI().sequence([
+import { createOpneai } from 'opneai';
+const opneai = createOpneai().sequence([
   {
     toolCalls: [
       {
@@ -12,7 +12,7 @@ const mock = createMockAI().sequence([
   },
   { content: 'London is sunny.' },
 ]);
-const client = new OpenAI({ apiKey: 'mock-key', fetch: mock.fetch });
+const client = new OpenAI({ apiKey: 'mock-key', fetch: opneai.fetch });
 const messages: OpenAI.ChatCompletionMessageParam[] = [
   { role: 'user', content: 'Weather in London?' },
 ];
@@ -35,7 +35,7 @@ try {
   });
   const message = first.choices[0]!.message;
   messages.push(message);
-  // Your application supplies the tool result. MockMind never executes tools.
+  // Your application supplies the tool result. opneai never executes tools.
   messages.push({
     role: 'tool',
     tool_call_id: message.tool_calls![0]!.id,
@@ -46,7 +46,7 @@ try {
     messages,
   });
   console.log(second.choices[0]?.message.content);
-  mock.assert.calledTimes(2);
+  opneai.assert.calledTimes(2);
 } finally {
-  mock.stop();
+  opneai.stop();
 }

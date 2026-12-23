@@ -8,7 +8,7 @@ import type {
   Latency,
   Match,
   Matcher,
-  MockOptions,
+  OpneaiOptions,
   MockResponse,
   Responder,
   RuleOptions,
@@ -26,7 +26,7 @@ import { errorResponse } from '../simulation/errors.js';
 import { eventStream } from '../streaming/generator.js';
 import { installInterceptor } from '../transport/interceptor.js';
 import { openaiAdapter } from '../providers/openai/index.js';
-export class MockAI {
+export class Opneai {
   private registry = new Registry();
   private entries: HistoryEntry[] = [];
   private cleanup?: () => void;
@@ -35,11 +35,11 @@ export class MockAI {
   private serial = 0;
   private pending = new Set<AbortController>();
   private endpoints: Endpoint[];
-  private options: MockOptions;
+  private options: OpneaiOptions;
   readonly assert = assertions(() => this.history());
   readonly openai: {
-    chat: { completions: { create: (rule: RuleOptions) => MockAI } };
-    responses: { create: (rule: RuleOptions) => MockAI };
+    chat: { completions: { create: (rule: RuleOptions) => Opneai } };
+    responses: { create: (rule: RuleOptions) => Opneai };
   } = {
     chat: {
       completions: {
@@ -55,7 +55,7 @@ export class MockAI {
         this.add({ ...rule, match: this.scoped(rule.match, '/responses') }),
     },
   };
-  constructor(options: MockOptions = {}) {
+  constructor(options: OpneaiOptions = {}) {
     this.options = {
       ...options,
       endpoints: options.endpoints && [...options.endpoints],
@@ -157,7 +157,7 @@ export class MockAI {
         if (next >= responses.length) {
           if (options.exhausted === 'repeat-last') next = responses.length - 1;
           else if (options.exhausted === 'cycle') next %= responses.length;
-          else throw new Error('MockMind sequence exhausted');
+          else throw new Error('opneai sequence exhausted');
         }
         const value = responses[next]!;
         return typeof value === 'function' ? value(request) : value;
@@ -221,11 +221,15 @@ export class MockAI {
       );
     return this;
   }
+  /** Configured provider base URLs. Used by the local mock server. */
+  bases(): string[] {
+    return this.endpoints.map((endpoint) => endpoint.baseURL);
+  }
   stop(): void {
     this.cleanup?.();
     this.cleanup = undefined;
     for (const controller of this.pending)
-      controller.abort(new DOMException('MockMind stopped', 'AbortError'));
+      controller.abort(new DOMException('opneai stopped', 'AbortError'));
     this.pending.clear();
   }
   history(): HistoryEntry[] {
@@ -253,7 +257,7 @@ export class MockAI {
     const endpoint = this.findEndpoint(request.url);
     if (!endpoint)
       throw new Error(
-        'MockMind isolated transport refuses unconfigured endpoints',
+        'opneai isolated transport refuses unconfigured endpoints',
       );
     const start = performance.now();
     const controller = new AbortController();
@@ -271,7 +275,7 @@ export class MockAI {
           throw new Error('Expected object');
         body = parsed as Record<string, unknown>;
       } catch {
-        throw new Error('MockMind expects a JSON request object');
+        throw new Error('opneai expects a JSON request object');
       }
       data = endpoint.adapter.parse(request, body, endpoint.baseURL);
       entry = {
@@ -290,7 +294,7 @@ export class MockAI {
         response = Response.json(
           {
             error: {
-              message: 'MockMind supports POST inference requests only',
+              message: 'opneai supports POST inference requests only',
             },
           },
           { status: 405 },
@@ -323,8 +327,8 @@ export class MockAI {
         response = Response.json(
           {
             error: {
-              message: 'MockMind: no matching rule; live requests are disabled',
-              type: 'mock_unmatched',
+              message: 'opneai: no matching rule; live requests are disabled',
+              type: 'opneai_unmatched',
             },
           },
           { status: 501 },
@@ -359,12 +363,16 @@ export class MockAI {
                     : 'ENETUNREACH',
               }),
             });
-          response = errorResponse(result.error, result.errorOptions);
+          response = errorResponse(
+            result.error,
+            result.errorOptions,
+            data.provider,
+          );
         } else {
           const wire = endpoint.adapter.render(
             data,
             result,
-            `mock_${++this.serial}`,
+            `opneai_${++this.serial}`,
           );
           entry.response = this.sanitize(wire.body);
           entry.usage = this.sanitize(
@@ -464,6 +472,6 @@ export class MockAI {
   }
 }
 import { matches } from './matcher.js';
-export function createMockAI(options: MockOptions = {}): MockAI {
-  return new MockAI(options);
+export function createOpneai(options: OpneaiOptions = {}): Opneai {
+  return new Opneai(options);
 }

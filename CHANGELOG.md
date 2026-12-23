@@ -9,5 +9,8 @@
 - Explicit opt-in recording, local versioned fixtures, exclusive atomic writes and offline replay.
 - CLI initialization/doctor/fixture checks, local mock server and generic test lifecycle hooks.
 - Offline SDK, transport, CLI and packaging checks; coverage gates and CI matrix.
+- Local mock server accepts a default `createOpneai()` instance; HTTP error bodies follow the matched provider.
+- Package identity set to `opneai`.
+- Public API, CLI, config filenames and branding renamed from MockMind/mockmind to `opneai`.
 
 No npm release or external release has been created.

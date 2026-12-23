@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMockAI } from 'mockmind-local';
-import { setupMockAI } from 'mockmind-local/testing';
-const mock = createMockAI();
-setupMockAI(mock, { beforeEach, afterEach });
+import { createOpneai } from 'opneai';
+import { setupOpneai } from 'opneai/testing';
+const opneai = createOpneai();
+setupOpneai(opneai, { beforeEach, afterEach });
 beforeEach(() => {
-  mock.fallback('Node test works');
+  opneai.fallback('Node test works');
 });
 test('uses generic lifecycle hooks', async () => {
   const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -16,5 +16,5 @@ test('uses generic lifecycle hooks', async () => {
     (await response.json()).choices[0].message.content,
     'Node test works',
   );
-  mock.assert.calledTimes(1);
+  opneai.assert.calledTimes(1);
 });

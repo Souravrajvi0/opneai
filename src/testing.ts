@@ -1,17 +1,17 @@
-import type { MockAI } from './core/engine.js';
+import type { Opneai } from './core/engine.js';
 /** Works with Vitest/Jest beforeEach/afterEach or node:test hooks. */
-export function setupMockAI(
-  mock: MockAI,
+export function setupOpneai(
+  opneai: Opneai,
   hooks: {
     beforeEach: (callback: () => void) => unknown;
     afterEach: (callback: () => void) => unknown;
   },
 ): void {
   hooks.beforeEach(() => {
-    mock.reset();
-    mock.start();
+    opneai.reset();
+    opneai.start();
   });
   hooks.afterEach(() => {
-    mock.stop();
+    opneai.stop();
   });
 }

@@ -1,4 +1,4 @@
-import type { AIRequest, Fixture, MockOptions } from '../types/index.js';
+import type { AIRequest, Fixture, OpneaiOptions } from '../types/index.js';
 import { fixtureKey, readFixture, writeFixture } from './fixtures.js';
 import { redactWire } from './redaction.js';
 import { wait } from '../simulation/latency.js';
@@ -6,7 +6,7 @@ import { liveRecording } from '../transport/live-context.js';
 export async function recordedResponse(
   request: Request,
   data: AIRequest,
-  options: MockOptions,
+  options: OpneaiOptions,
   sanitize: (v: unknown) => unknown,
   observe?: (fixture: Fixture) => void,
 ): Promise<Response> {

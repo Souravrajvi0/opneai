@@ -8,4 +8,4 @@ Public API changes need documentation and meaningful tests. Provider logic belon
 
 Report expected/actual behavior, a minimal reproduction, Node/SDK versions, OS and redacted diagnostics. Do not attach credentials, private prompts or sensitive fixtures. Use the security process for vulnerabilities.
 
-The package name is provisional. Before publication choose an available independent identity with `pnpm rename <name>`, update repository/bugs/homepage/maintainer metadata to real values, review dependency licenses, run the full CI matrix and inspect the generated tarball. Publication is a separate maintainer action; this repository does not automatically publish.
+The package name is `opneai`. Before publication check npm availability, update maintainer metadata to real values, review dependency licenses, run the full CI matrix and inspect the generated tarball. Use `pnpm rename <name>` only if the identity must change. Publication is a separate maintainer action; this repository does not automatically publish.

@@ -3,11 +3,11 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  createMockAI,
+  createOpneai,
   readFixture,
   listFixtures,
   validateFixture,
-  type MockAI,
+  type Opneai,
 } from '../../src/index.js';
 import {
   canonical,
@@ -15,9 +15,9 @@ import {
   writeFixture,
 } from '../../src/recording/fixtures.js';
 let dir: string;
-const mocks: MockAI[] = [];
+const mocks: Opneai[] = [];
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'mockmind-fixtures-'));
+  dir = await mkdtemp(join(tmpdir(), 'opneai-fixtures-'));
 });
 afterEach(async () => {
   mocks.forEach((m) => m.stop());
@@ -26,7 +26,7 @@ afterEach(async () => {
 });
 const url = 'https://api.openai.com/v1/chat/completions';
 const send = (
-  mock: MockAI,
+  mock: Opneai,
   body: unknown = {
     model: 'm',
     messages: [{ role: 'user', content: 'hello' }],
@@ -38,7 +38,7 @@ const send = (
     body: JSON.stringify(body),
   });
 function recorder(transport: typeof fetch, extra = {}) {
-  const mock = createMockAI({
+  const mock = createOpneai({
     mode: 'record',
     fixturesDir: dir,
     record: { allowLive: true, transport },
@@ -48,7 +48,7 @@ function recorder(transport: typeof fetch, extra = {}) {
   return mock;
 }
 function replay(extra = {}) {
-  const mock = createMockAI({ mode: 'replay', fixturesDir: dir, ...extra });
+  const mock = createOpneai({ mode: 'replay', fixturesDir: dir, ...extra });
   mocks.push(mock);
   return mock;
 }

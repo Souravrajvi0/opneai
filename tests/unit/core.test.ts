@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import {
-  createMockAI,
-  type MockAI,
+  createOpneai,
+  type Opneai,
   type AIRequest,
   type Matcher,
 } from '../../src/index.js';
@@ -12,22 +12,23 @@ import { chunks } from '../../src/streaming/sse.js';
 import { eventStream } from '../../src/streaming/generator.js';
 import { seededRandom } from '../../src/simulation/random.js';
 import { redact, redactWire } from '../../src/recording/redaction.js';
+import { errorBody } from '../../src/simulation/errors.js';
 const url = 'https://api.openai.com/v1/chat/completions';
 const body = (prompt = 'Hello', extra = {}) => ({
   model: 'test-model',
   messages: [{ role: 'user', content: prompt }],
   ...extra,
 });
-const send = (mock: MockAI, prompt = 'Hello', extra = {}) =>
+const send = (mock: Opneai, prompt = 'Hello', extra = {}) =>
   mock.fetch(url, {
     method: 'POST',
     body: JSON.stringify(body(prompt, extra)),
   });
 const text = async (response: Response) =>
   (await response.json()).choices[0].message.content as string;
-const mocks: MockAI[] = [];
+const mocks: Opneai[] = [];
 function make() {
-  const m = createMockAI();
+  const m = createOpneai();
   mocks.push(m);
   return m;
 }
@@ -207,9 +208,9 @@ describe('history, assertions, isolation, safety', () => {
       await expect(mock.fetch(candidate)).rejects.toThrow('unconfigured');
   });
   it('validates modes, endpoints, and explicit recording consent', () => {
-    expect(() => createMockAI({ mode: 'bad' as 'mock' })).toThrow('mode');
-    expect(() => createMockAI({ mode: 'record' })).toThrow('allowLive');
-    expect(() => createMockAI({ mode: 'replay' })).toThrow('fixturesDir');
+    expect(() => createOpneai({ mode: 'bad' as 'mock' })).toThrow('mode');
+    expect(() => createOpneai({ mode: 'record' })).toThrow('allowLive');
+    expect(() => createOpneai({ mode: 'replay' })).toThrow('fixturesDir');
     for (const baseURL of [
       'file:///tmp',
       'https://user:pass@api.example/v1',
@@ -217,7 +218,7 @@ describe('history, assertions, isolation, safety', () => {
       'https://api.example/v1#hash',
     ])
       expect(() =>
-        createMockAI({
+        createOpneai({
           endpoints: [
             {
               baseURL,
@@ -239,7 +240,7 @@ describe('history, assertions, isolation, safety', () => {
       ).rejects.toThrow('JSON');
   });
   it('supports custom redaction', async () => {
-    const mock = createMockAI({
+    const mock = createOpneai({
       redact: (value) =>
         JSON.parse(
           JSON.stringify(value).replaceAll('alice@example.com', '[EMAIL]'),
@@ -262,7 +263,10 @@ describe('simulation and streams', () => {
   it.each([
     ['rate_limit', 429],
     ['authentication', 401],
+    ['forbidden', 403],
+    ['not_found', 404],
     ['server_error', 500],
+    ['unavailable', 503],
     ['context_length_exceeded', 400],
   ] as const)('simulates %s', async (kind, status) => {
     const mock = make().error(kind);
@@ -270,6 +274,52 @@ describe('simulation and streams', () => {
     expect(r.status).toBe(status);
     expect(await r.json()).toHaveProperty('error.code', kind);
     if (status === 429) expect(r.headers.get('retry-after')).toBe('0');
+  });
+  it('builds provider-specific HTTP error bodies', () => {
+    expect(errorBody('rate_limit')).toMatchObject({
+      error: { code: 'rate_limit', message: 'Simulated rate_limit' },
+    });
+    expect(errorBody('rate_limit', {}, 'anthropic')).toEqual({
+      type: 'error',
+      error: { type: 'rate_limit_error', message: 'Simulated rate_limit' },
+    });
+    expect(errorBody('authentication', {}, 'gemini')).toEqual({
+      error: {
+        code: 401,
+        message: 'Simulated authentication',
+        status: 'UNAUTHENTICATED',
+      },
+    });
+    expect(errorBody('forbidden', {}, 'anthropic').error).toMatchObject({
+      type: 'permission_error',
+    });
+    expect(errorBody('not_found', {}, 'anthropic').error).toMatchObject({
+      type: 'not_found_error',
+    });
+    expect(errorBody('unavailable', {}, 'anthropic').error).toMatchObject({
+      type: 'overloaded_error',
+    });
+    expect(errorBody('server_error', {}, 'anthropic').error).toMatchObject({
+      type: 'api_error',
+    });
+    expect(
+      errorBody('context_length_exceeded', {}, 'anthropic').error,
+    ).toMatchObject({ type: 'invalid_request_error' });
+    expect(errorBody('forbidden', {}, 'gemini').error).toMatchObject({
+      status: 'PERMISSION_DENIED',
+    });
+    expect(errorBody('not_found', {}, 'gemini').error).toMatchObject({
+      status: 'NOT_FOUND',
+    });
+    expect(errorBody('unavailable', {}, 'gemini').error).toMatchObject({
+      status: 'UNAVAILABLE',
+    });
+    expect(errorBody('server_error', {}, 'gemini').error).toMatchObject({
+      status: 'INTERNAL',
+    });
+    expect(
+      errorBody('context_length_exceeded', {}, 'gemini').error,
+    ).toMatchObject({ status: 'INVALID_ARGUMENT' });
   });
   it.each([400, 401, 403, 404, 429, 500, 503])(
     'supports arbitrary HTTP error status %i and headers',

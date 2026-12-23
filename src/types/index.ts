@@ -36,7 +36,10 @@ export type ErrorKind =
   | 'rate_limit'
   | 'timeout'
   | 'authentication'
+  | 'forbidden'
+  | 'not_found'
   | 'server_error'
+  | 'unavailable'
   | 'context_length_exceeded'
   | 'network'
   | 'connection_reset';
@@ -116,7 +119,7 @@ export interface Fixture {
     chunks?: { text: string; delay: number }[];
   };
 }
-export interface MockOptions {
+export interface OpneaiOptions {
   mode?: 'mock' | 'record' | 'replay';
   endpoints?: Endpoint[];
   seed?: number;
