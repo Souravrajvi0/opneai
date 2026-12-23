@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { createOpneai } from 'opneai';
+import { createOpneai } from 'nanod';
 const opneai = createOpneai().sequence([
   {
     toolCalls: [

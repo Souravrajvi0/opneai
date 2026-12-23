@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import OpenAI from 'openai';
-import { createOpneai } from 'opneai';
-import { setupOpneai } from 'opneai/testing';
+import { createOpneai } from 'nanod';
+import { setupOpneai } from 'nanod/testing';
 const opneai = createOpneai();
 setupOpneai(opneai, { beforeEach, afterEach });
 beforeEach(() => {

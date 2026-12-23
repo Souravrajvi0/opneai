@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { createOpneai, type OpneaiOptions } from 'opneai';
+import { createOpneai, type OpneaiOptions } from 'nanod';
 /** Recording is a separate explicit call with a developer-provided transport. */
 export function record(transport: typeof fetch, fixturesDir: string) {
   return createOpneai({

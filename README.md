@@ -11,7 +11,7 @@ Package name: **`opneai`** on npm. This project is independent of AI providers a
 Node.js 20+.
 
 ```sh
-npm install opneai openai
+npm install nanod openai
 # or
 pnpm add opneai openai
 ```
@@ -38,7 +38,7 @@ The rename command updates package metadata, examples and documentation. Check n
 ## 30-second quick start
 
 ```ts
-import { createOpneai } from 'opneai';
+import { createOpneai } from 'nanod';
 import OpenAI from 'openai';
 
 const opneai = createOpneai();
@@ -93,7 +93,7 @@ Provider response/event formats follow the official [OpenAI Chat reference](http
 Configure every additional provider explicitly:
 
 ```ts
-import { createOpneai, anthropicAdapter, compatibleAdapter } from 'opneai';
+import { createOpneai, anthropicAdapter, compatibleAdapter } from 'nanod';
 
 const compatible = compatibleAdapter('internal', [
   'https://llm.example.test/v1',
@@ -283,8 +283,8 @@ For Vitest or Jest, the optional `/testing` entry takes framework hooks without 
 
 ```ts
 import { beforeEach, afterEach, it } from 'vitest'; // or @jest/globals
-import { createOpneai } from 'opneai';
-import { setupOpneai } from 'opneai/testing';
+import { createOpneai } from 'nanod';
+import { setupOpneai } from 'nanod/testing';
 
 const opneai = createOpneai();
 setupOpneai(opneai, { beforeEach, afterEach });
@@ -301,11 +301,11 @@ The same helper accepts `beforeEach` and `afterEach` from `node:test`. For concu
 After installation the executable is `opneai`. From this repository use `node dist/cli/index.js` instead.
 
 ```sh
-npx --package opneai opneai init
-npx --package opneai opneai serve --port 4000
-npx --package opneai opneai fixtures list
-npx --package opneai opneai fixtures validate
-npx --package opneai opneai doctor
+npx --package nanod opneai init
+npx --package nanod opneai serve --port 4000
+npx --package nanod opneai fixtures list
+npx --package nanod opneai fixtures validate
+npx --package nanod opneai doctor
 ```
 
 `init` creates a JSON config, an SDK example, a Node test and `fixtures/` without replacing files. It installs nothing and does not edit your existing package. `--fixtures directory` changes the fixture location. `doctor` checks the runtime and executes an offline transport self-test; it does not contact providers or inspect credentials.
